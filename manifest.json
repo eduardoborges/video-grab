@@ -3,7 +3,7 @@
   "name": "Video Grab",
   "version": "0.1.0",
   "description": "Baixa vídeos e fotos do Instagram, do Threads e dos reels do Facebook, e acha vídeos em qualquer página.",
-  "permissions": ["downloads", "storage", "webRequest"],
+  "permissions": ["downloads", "nativeMessaging", "storage", "webRequest"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "src/background.js"

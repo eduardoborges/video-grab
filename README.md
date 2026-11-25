@@ -1,12 +1,23 @@
 # Video Grab
 
-Extensão do Chrome para uso pessoal que baixa vídeos e fotos. No Instagram, no Threads e nos reels do Facebook ela põe um botão de download na barra de ações do próprio site. Em qualquer outro site, lista os `<video>` comuns da página.
+Extensão do Chrome e do Safari no Mac, para uso pessoal, que baixa vídeos e fotos. No Instagram, no Threads e nos reels do Facebook ela põe um botão de download na barra de ações do próprio site. Em qualquer outro site, lista os `<video>` comuns da página.
 
 ## Instalar
+
+### Chrome
 
 1. Abra `chrome://extensions` e ligue o Modo do desenvolvedor.
 2. Clique em "Carregar sem compactação" e escolha esta pasta.
 3. Quando mudar o código, clique em recarregar no card da extensão e recarregue a aba do site.
+
+### Safari (Mac)
+
+O Safari só carrega extensões que vêm dentro de um app. O projeto do Xcode em `safari/` monta esse app com os mesmos arquivos da extensão do Chrome.
+
+1. Compile com `xcodebuild -project "safari/Video Grab.xcodeproj" -scheme "Video Grab" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o time de desenvolvedor `3DXG6N52PS`.
+2. Abra uma vez o `Video Grab.app` gerado, que fica em `~/Library/Developer/Xcode/DerivedData/Video_Grab-*/Build/Products/Debug/`. É assim que o Safari registra a extensão.
+3. Em Safari > Ajustes > Extensões, ligue Video Grab Extension e permita instagram.com, threads.com e facebook.com.
+4. Quando mudar o código, compile de novo e recarregue a aba do site. O app leva uma cópia dos arquivos, então só recarregar a aba não basta.
 
 ## Usar
 
@@ -26,7 +37,7 @@ Nos stories do Facebook e quando a barra não é encontrada, aparece um botão p
 
 Em qualquer site, o número no ícone da extensão mostra quantos vídeos ela achou na aba. Clique no ícone para ver a lista e baixar. O story ou reel aberto, ou o vídeo do Threads que está na tela, aparece no topo. Fotos não entram nessa lista.
 
-Os arquivos vão para a pasta de downloads com nomes como `instagram_usuario_ID.mp4`, `threads_usuario_ID.jpg` e `facebook_Nome_ID.mp4`.
+Os arquivos vão para a pasta de downloads com nomes como `instagram_usuario_ID.mp4`, `threads_usuario_ID.jpg` e `facebook_Nome_ID.mp4`. No Safari eles vão sempre para `~/Downloads`, seja qual for a pasta configurada no Safari, e não aparecem na lista de downloads dele.
 
 ## Como funciona
 
@@ -47,6 +58,8 @@ Para achar a barra de ações, o `content.js` procura ícones de 18 a 32 px alin
 
 Nos outros sites, o `content.js` pega o `src` das tags `<video>` e o `background.js` observa respostas com `Content-Type: video/*`.
 
+O Safari não tem a API de downloads das extensões. Lá o `background.js` manda a URL e o nome do arquivo para o app com `sendNativeMessage`, e o `SafariWebExtensionHandler.swift` baixa com `URLSession` e salva em `~/Downloads`, com `(1)`, `(2)` no nome quando o arquivo já existe.
+
 ## Limitações
 
 - Streaming em HLS ou DASH fora do Instagram e do Facebook (YouTube, X) não aparece na lista. Baixar isso exigiria juntar segmentos e a faixa de áudio.
@@ -54,5 +67,7 @@ Nos outros sites, o `content.js` pega o `src` das tags `<video>` e o `background
 - Instagram, Facebook e Threads mudam o front sem aviso. Se o botão disser que não achou o vídeo, o mais provável é que um dos nomes de campo usados em `page-hook.js` tenha mudado. Se o botão sumir de uma barra, foi o desenho da barra que mudou.
 - As URLs do CDN expiram. Se um download falhar, recarregue a página.
 - No Threads a lista não mostra a resolução, porque o JSON de lá não traz largura nem altura.
+- No Safari, a lista de vídeos de outros sites só vê as tags `<video>`. Segundo a documentação da Apple, o Safari não entrega os cabeçalhos das respostas para a extensão, então os vídeos carregados por um player JS ficam de fora.
+- No Safari o ✓ só aparece quando o arquivo termina de baixar, então num vídeo grande o botão fica um tempo sem resposta.
 
-Testado em 25/11/2026 no Chrome for Testing 154: Threads sem login; Instagram e reels do Facebook com login. Stories do Facebook e o feed do Threads logado não foram testados nessa versão.
+Testado em 25/11/2026 no Chrome for Testing 154: Threads sem login; Instagram e reels do Facebook com login. Stories do Facebook e o feed do Threads logado não foram testados nessa versão. No Safari 27.2 (Mac), só a foto de um post do Instagram foi testada.

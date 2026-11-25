@@ -73,11 +73,15 @@ function filenameFor(item) {
 
 async function download(item) {
   if (!/^https?:\/\//.test(item?.url ?? '')) throw new Error('URL inválida');
-  const downloadId = await chrome.downloads.download({
-    url: item.url,
-    filename: filenameFor(item),
-    conflictAction: 'uniquify',
-  });
+  const filename = filenameFor(item);
+  // Safari has no downloads API. There the app that ships the extension saves the
+  // file (safari/Video Grab Extension/SafariWebExtensionHandler.swift).
+  if (!chrome.downloads?.download) {
+    const reply = await chrome.runtime.sendNativeMessage('com.eduardoborges.videograb', { type: 'download', url: item.url, filename });
+    if (!reply || reply.error) throw new Error(reply?.error ?? 'O app do Safari não respondeu');
+    return { file: reply.file };
+  }
+  const downloadId = await chrome.downloads.download({ url: item.url, filename, conflictAction: 'uniquify' });
   return { downloadId };
 }
 
@@ -108,7 +112,10 @@ function totalSize(headers) {
 }
 
 // Catches video files that a page loads without a plain <video src>, e.g. through a JS player.
-chrome.webRequest.onHeadersReceived.addListener(
+// Apple's docs say Safari ignores the extra options of webRequest events, so in Safari
+// this never sees the headers. The try keeps an error here from stopping the rest of the script.
+try {
+  chrome.webRequest.onHeadersReceived.addListener(
   (details) => {
     if (details.tabId < 0 || details.statusCode >= 400) return;
     if (!DIRECT_VIDEO_TYPE.test(headerValue(details.responseHeaders, 'content-type'))) return;
@@ -129,3 +136,6 @@ chrome.webRequest.onHeadersReceived.addListener(
   { urls: ['<all_urls>'], types: ['media', 'xmlhttprequest'] },
   ['responseHeaders'],
 );
+} catch (error) {
+  console.warn('webRequest indisponível:', error);
+}
