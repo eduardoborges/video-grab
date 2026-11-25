@@ -1,13 +1,17 @@
-// Runs in the page's own context on Instagram and Facebook. Their <video> tags
-// play blob: URLs (DASH, with audio and video split), so the usable file URLs
+// Runs in the page's own context on Instagram, Facebook and Threads. Their <video>
+// tags play blob: URLs (DASH, with audio and video split), so the usable file URLs
 // only exist in the JSON these sites download. This script reads that JSON and
-// hands every video it finds to content.js.
+// hands every video, and every Instagram or Threads photo, to content.js.
 (() => {
   const FLAG = '__videoGrab';
-  const VIDEO_HINT = /video_versions|browser_native_(?:hd|sd)_url|playable_url|progressive_url/;
+  const MEDIA_HINT = /video_versions|image_versions2|browser_native_(?:hd|sd)_url|playable_url|progressive_url/;
   const API_PATH = /\/(?:api|graphql|ajax)\//;
+  // Threads media comes in the same JSON shape as Instagram's.
+  const MEDIA_PLATFORM = /(?:^|\.)threads\.(?:com|net)$/.test(location.hostname) ? 'threads' : 'instagram';
 
   const isHttpsUrl = (value) => typeof value === 'string' && value.startsWith('https://');
+  // Threads omits width and height, but all its versions point to the same file.
+  const area = (version) => (version.width ?? 0) * (version.height ?? 0);
 
   function nearest(chain, pick) {
     for (let i = chain.length - 1; i >= 0; i--) {
@@ -17,13 +21,20 @@
     return undefined;
   }
 
+  // Instagram and Threads media: a video when video_versions has entries, a photo otherwise.
+  // A carousel's own node only repeats its first item, so it's skipped; each item comes on its own.
   function instagramItem(node, chain) {
-    const best = node.video_versions.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
+    const isVideo = Array.isArray(node.video_versions) && node.video_versions.length > 0;
+    const versions = isVideo ? node.video_versions : node.image_versions2.candidates;
+    const best = versions.reduce((a, b) => (area(b) > area(a) ? b : a));
     if (!isHttpsUrl(best?.url)) return null;
     // pk can exceed 2^53 when it comes as a JSON number; the "<pk>_<userId>" id string keeps every digit.
-    const id = typeof node.id === 'string' ? node.id.split('_')[0] : String(node.pk);
+    const fullId = [node.id, node.strong_id__].find((value) => typeof value === 'string');
+    const id = fullId?.split('_')[0] ?? node.pk?.toString();
+    if (!id) return null;
     return {
-      platform: 'instagram',
+      platform: MEDIA_PLATFORM,
+      type: isVideo ? 'video' : 'image',
       id,
       url: best.url,
       width: best.width,
@@ -33,6 +44,10 @@
       takenAt: node.taken_at,
     };
   }
+
+  const isInstagramMedia = (node) =>
+    (Array.isArray(node.video_versions) && node.video_versions.length > 0) ||
+    (node.image_versions2?.candidates?.length > 0 && !Array.isArray(node.carousel_media));
 
   function facebookUrls(node) {
     const progressive = Array.isArray(node.progressive_urls) ? node.progressive_urls : [];
@@ -56,7 +71,7 @@
     };
   }
 
-  function collectVideos(root) {
+  function collectMedia(root) {
     const found = [];
     const ancestors = [];
     const visit = (value) => {
@@ -66,7 +81,7 @@
         return;
       }
       ancestors.push(value);
-      if (Array.isArray(value.video_versions) && value.video_versions.length) {
+      if (isInstagramMedia(value)) {
         const item = instagramItem(value, ancestors);
         if (item) found.push(item);
       }
@@ -96,12 +111,12 @@
   }
 
   function report(items) {
-    if (items.length) window.postMessage({ [FLAG]: 'videos', items }, location.origin);
+    if (items.length) window.postMessage({ [FLAG]: 'media', items }, location.origin);
   }
 
   function inspectText(text) {
-    if (typeof text !== 'string' || !VIDEO_HINT.test(text)) return;
-    report(parseJsonDocuments(text).flatMap(collectVideos));
+    if (typeof text !== 'string' || !MEDIA_HINT.test(text)) return;
+    report(parseJsonDocuments(text).flatMap(collectMedia));
   }
 
   function isApiUrl(url) {
@@ -145,27 +160,13 @@
   function inspectXhr(xhr) {
     try {
       if (xhr.responseType === '' || xhr.responseType === 'text') inspectText(xhr.responseText);
-      else if (xhr.responseType === 'json' && xhr.response) report(collectVideos(xhr.response));
+      else if (xhr.responseType === 'json' && xhr.response) report(collectMedia(xhr.response));
     } catch {
       // Same rule: never break the page.
     }
   }
 
-  function visibleArea(element) {
-    const rect = element.getBoundingClientRect();
-    const width = Math.min(rect.right, innerWidth) - Math.max(rect.left, 0);
-    const height = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
-    return width > 0 && height > 0 ? width * height : 0;
-  }
-
-  // The story viewer preloads the next video in a hidden <video>, so pick the visible one.
-  function videoOnScreen() {
-    return [...document.querySelectorAll('video')]
-      .filter((video) => visibleArea(video) > 0)
-      .sort((a, b) => a.paused - b.paused || visibleArea(b) - visibleArea(a))[0];
-  }
-
-  // Meta's video player, on both sites, keeps the media id in its React props as videoFBID.
+  // Meta's video player keeps the media id in its React props as videoFBID.
   function findVideoFBID(props, depth = 0) {
     if (!props || typeof props !== 'object' || depth > 3) return undefined;
     if (props.videoFBID) return String(props.videoFBID);
@@ -193,21 +194,14 @@
     return undefined;
   }
 
-  function mediaOnScreen() {
-    const video = videoOnScreen();
-    if (!video) return { hasVideo: false };
-    return {
-      hasVideo: true,
-      // Instagram renders the <video> with React; Facebook creates it outside React
-      // but wraps the story card in an element with data-id.
-      mediaId: reactVideoFBID(video),
-      cardId: video.closest('[data-id]')?.dataset.id,
-    };
-  }
-
+  // content.js asks about one <video> at a time and tags it with the request id.
+  // Instagram and Threads render the <video> with React; Facebook creates it outside
+  // React, so there the answer is empty and content.js uses the ids in the markup.
   window.addEventListener('message', (event) => {
-    if (event.source !== window || event.data?.[FLAG] !== 'find-on-screen') return;
-    window.postMessage({ [FLAG]: 'on-screen', requestId: event.data.requestId, ...mediaOnScreen() }, location.origin);
+    if (event.source !== window || event.data?.[FLAG] !== 'find-media-id') return;
+    const { requestId } = event.data;
+    const video = document.querySelector(`video[data-video-grab-request="${CSS.escape(requestId)}"]`);
+    window.postMessage({ [FLAG]: 'media-id', requestId, mediaId: video ? reactVideoFBID(video) : undefined }, location.origin);
   });
 
   const scannedScripts = new WeakSet();

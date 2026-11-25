@@ -1,8 +1,9 @@
-const PLATFORM_NAMES = { instagram: 'Instagram', facebook: 'Facebook', web: 'Web' };
+const PLATFORM_NAMES = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', web: 'Web' };
+const CURRENT_HEADINGS = { story: 'Story aberto', post: 'Vídeo na tela', reel: 'Reel aberto' };
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 const items = (await chrome.runtime.sendMessage({ type: 'list', tabId: tab.id })) ?? [];
-const current = await chrome.tabs.sendMessage(tab.id, { type: 'current-story' }, { frameId: 0 }).catch(() => null);
+const current = await chrome.tabs.sendMessage(tab.id, { type: 'current-video' }, { frameId: 0 }).catch(() => null);
 
 function formatSize(bytes) {
   if (!bytes) return null;
@@ -10,7 +11,9 @@ function formatSize(bytes) {
 }
 
 function titleFor(item) {
-  if (item.platform === 'instagram') return item.username ? `@${item.username}` : 'Vídeo do Instagram';
+  if (item.platform === 'instagram' || item.platform === 'threads') {
+    return item.username ? `@${item.username}` : `Vídeo do ${PLATFORM_NAMES[item.platform]}`;
+  }
   if (item.platform === 'facebook') return item.username ?? 'Vídeo do Facebook';
   return new URL(item.url).pathname.split('/').pop() || item.title || new URL(item.url).hostname;
 }
@@ -43,6 +46,7 @@ function renderRow(item) {
 
 if (current) {
   document.querySelector('#current').hidden = false;
+  document.querySelector('#current-heading').textContent = CURRENT_HEADINGS[current.kind];
   if (current.item) document.querySelector('#current-list').append(renderRow(current.item));
   else Object.assign(document.querySelector('#current-error'), { hidden: false, textContent: current.error });
 }

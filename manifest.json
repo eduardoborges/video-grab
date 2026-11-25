@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Video Grab",
   "version": "0.1.0",
-  "description": "Detecta vídeos na página e baixa, inclusive stories do Instagram e do Facebook.",
+  "description": "Baixa vídeos e fotos do Instagram, do Threads e dos reels do Facebook, e acha vídeos em qualquer página.",
   "permissions": ["downloads", "storage", "webRequest"],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -25,7 +25,13 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*", "https://www.facebook.com/*", "https://web.facebook.com/*"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://www.threads.com/*",
+        "https://www.threads.net/*"
+      ],
       "js": ["src/page-hook.js"],
       "run_at": "document_start",
       "world": "MAIN"

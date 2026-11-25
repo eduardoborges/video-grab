@@ -1,6 +1,6 @@
 const MAX_ITEMS_PER_TAB = 200;
 const DIRECT_VIDEO_TYPE = /^video\/(?:mp4|webm|ogg|quicktime|x-matroska|x-m4v)\b/i;
-// page-hook.js covers Instagram and Facebook. Their CDN requests, like YouTube's,
+// page-hook.js covers Instagram, Facebook and Threads. Their CDN requests, like YouTube's,
 // are DASH tracks with only audio or only video.
 const IGNORED_HOSTS = /(?:^|\.)(?:fbcdn\.net|cdninstagram\.com|googlevideo\.com)$/;
 const SEGMENT_PARAMS = ['bytestart', 'byteend', 'range'];
@@ -62,12 +62,13 @@ function sanitize(name) {
 
 function filenameFor(item) {
   const path = new URL(item.url).pathname;
-  const extension = path.match(/\.(mp4|webm|mov|m4v|ogv|mkv)$/i)?.[1].toLowerCase() ?? 'mp4';
+  const isImage = item.type === 'image';
+  const extension = path.match(/\.(mp4|webm|mov|m4v|ogv|mkv|jpe?g|png|webp|heic)$/i)?.[1].toLowerCase() ?? (isImage ? 'jpg' : 'mp4');
   if (item.platform === 'web') {
     const base = path.split('/').pop().replace(/\.[^.]*$/, '') || 'video';
     return sanitize(`${base}.${extension}`);
   }
-  return sanitize(`${item.platform}_${item.username ?? 'video'}_${item.id}.${extension}`);
+  return sanitize(`${item.platform}_${item.username ?? (isImage ? 'foto' : 'video')}_${item.id}.${extension}`);
 }
 
 async function download(item) {
