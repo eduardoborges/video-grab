@@ -8,6 +8,7 @@
 import WebKit
 
 #if os(iOS)
+import Photos
 import UIKit
 typealias PlatformViewController = UIViewController
 #elseif os(macOS)
@@ -24,6 +25,11 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+#if os(iOS)
+        // The extension saves downloads to Photos but has no screen to ask for access, so the app asks when it opens.
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { _ in }
+#endif
 
         self.webView.navigationDelegate = self
 
