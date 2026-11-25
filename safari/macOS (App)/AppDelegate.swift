@@ -1,6 +1,6 @@
 //
 //  AppDelegate.swift
-//  Video Grab
+//  macOS (App)
 //
 //  Created by Eduardo Borges on 25/11/26.
 //

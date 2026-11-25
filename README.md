@@ -14,7 +14,7 @@ Extensão do Chrome e do Safari no Mac, para uso pessoal, que baixa vídeos e fo
 
 O Safari só carrega extensões que vêm dentro de um app. O projeto do Xcode em `safari/` monta esse app com os mesmos arquivos da extensão do Chrome.
 
-1. Compile com `xcodebuild -project "safari/Video Grab.xcodeproj" -scheme "Video Grab" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o time de desenvolvedor `3DXG6N52PS`.
+1. Compile com `xcodebuild -project "safari/Video Grab.xcodeproj" -scheme "Video Grab (macOS)" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o time de desenvolvedor `3DXG6N52PS`.
 2. Abra uma vez o `Video Grab.app` gerado, que fica em `~/Library/Developer/Xcode/DerivedData/Video_Grab-*/Build/Products/Debug/`. É assim que o Safari registra a extensão.
 3. Em Safari > Ajustes > Extensões, ligue Video Grab Extension e permita instagram.com, threads.com e facebook.com.
 4. Quando mudar o código, compile de novo e recarregue a aba do site. O app leva uma cópia dos arquivos, então só recarregar a aba não basta.
