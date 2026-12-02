@@ -436,12 +436,12 @@ function setupDownloadButtons() {
   }
 
   // Shows ✓ or ! on the icon for a moment, and the error text next to the button.
-  async function runDownload(button, svg, mediaList) {
+  async function runDownload(button, svgs, mediaList) {
     const results = await Promise.all(mediaList.map(downloadMedia));
     const error = mediaList.length ? results.find((result) => result.error)?.error : 'Não achei foto nem vídeo aqui.';
-    setIcon(svg, error ? 'error' : 'done');
+    for (const svg of svgs) setIcon(svg, error ? 'error' : 'done');
     if (error) showNote(button, error);
-    setTimeout(() => setIcon(svg, 'idle'), 2500);
+    setTimeout(() => svgs.forEach((svg) => setIcon(svg, 'idle')), 2500);
   }
 
   // The site's own handlers react to the press (Threads opens the post, the story
@@ -458,31 +458,34 @@ function setupDownloadButtons() {
   }
 
   // A copy of one of the site's own buttons, so it takes the same size, color and
-  // hover. Only the icon stays; counts, labels and ids go.
+  // hover. Only the icons stay; counts, labels and ids go. Instagram draws two
+  // icons per button and swaps them on hover, so every icon keeps its place.
   function nativeButton(template, scope) {
     if (!template.querySelector('svg')) return undefined;
     const copy = template.cloneNode(true);
-    const svg = copy.querySelector('svg');
-    for (let node = svg; node !== copy; node = node.parentNode) {
-      for (const sibling of [...node.parentNode.childNodes]) if (sibling !== node) sibling.remove();
-    }
+    const svgs = [...copy.querySelectorAll('svg')];
+    const holdsIcon = (node) => svgs.some((svg) => svg.contains(node) || node.contains(svg));
+    const walker = document.createTreeWalker(copy);
+    const extras = [];
+    while (walker.nextNode()) if (!holdsIcon(walker.currentNode)) extras.push(walker.currentNode);
+    for (const node of extras) node.remove();
     for (const element of [copy, ...copy.querySelectorAll('*')]) {
       for (const { name } of [...element.attributes]) {
         if (/^(id|href|title|aria-.*|data-.*)$/.test(name)) element.removeAttribute(name);
       }
     }
-    setIcon(svg, 'idle');
+    for (const svg of svgs) setIcon(svg, 'idle');
     const button = copy.querySelector('[role="button"], button') ?? copy;
     button.title = button.ariaLabel = 'Baixar';
     copy.dataset.videoGrabButton = '';
     scopes.set(copy, scope);
     // The media is picked on click: carousels and the story viewer swap it under the same bar.
-    keepClicksHere(copy, () => runDownload(button, svg, mediaToSave(mediaIn(scope))));
+    keepClicksHere(copy, () => runDownload(button, svgs, mediaToSave(mediaIn(scope))));
     return copy;
   }
 
   let floatingMedia;
-  keepClicksHere(floating, () => runDownload(floating, floatingIcon, floatingMedia ? [floatingMedia] : []));
+  keepClicksHere(floating, () => runDownload(floating, [floatingIcon], floatingMedia ? [floatingMedia] : []));
 
   // Sits beside the media's top right corner, or inside it, below the story's
   // header, when the window is narrow.
