@@ -1,6 +1,18 @@
 # Video Grab
 
-Extensão do Chrome e do Safari (Mac e iPhone), para uso pessoal, que baixa vídeos e fotos. No Instagram, no Threads e nos reels do Facebook ela põe um botão de download na barra de ações do próprio site. Em qualquer outro site, lista os `<video>` comuns da página.
+Extensão do Chrome e do Safari (Mac e iPhone), para uso pessoal, que baixa vídeos e fotos. No Instagram, no Threads e nos reels do Facebook ela põe um botão de download na barra de ações do próprio site. Em qualquer outro site, lista os `<video>` comuns da página. Respeite os termos de uso de cada site e os direitos de quem publicou o conteúdo.
+
+## Estrutura
+
+É um monorepo com pnpm:
+
+| Pasta | O que tem |
+|---|---|
+| `apps/extension` | A extensão: `manifest.json`, `src/` e `icons/`. É a pasta que o Chrome carrega. |
+| `apps/safari` | O projeto do Xcode com os apps do Mac e do iPhone, que levam os arquivos de `apps/extension`. |
+| `scripts` | Os scripts de versão. |
+
+A extensão não tem build: o Chrome e o Safari usam os arquivos como estão. O `pnpm install` só é preciso para versionar e gerar o zip. A versão do pnpm fica fixada no `mise.toml`.
 
 ## Instalar
 
@@ -14,7 +26,7 @@ Extensão do Chrome e do Safari (Mac e iPhone), para uso pessoal, que baixa víd
 
 O Safari só carrega extensões que vêm dentro de um app. O projeto do Xcode em `apps/safari/` monta esse app com os arquivos de `apps/extension`, os mesmos que o Chrome carrega.
 
-1. Compile com `xcodebuild -project "apps/safari/Video Grab.xcodeproj" -scheme "Video Grab (macOS)" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o time de desenvolvedor `3DXG6N52PS`.
+1. Compile com `xcodebuild -project "apps/safari/Video Grab.xcodeproj" -scheme "Video Grab (macOS)" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o meu time de desenvolvedor, `3DXG6N52PS`. Para compilar com a sua conta, troque o time em Signing & Capabilities de cada target.
 2. Abra uma vez o `Video Grab.app` gerado, que fica em `~/Library/Developer/Xcode/DerivedData/Video_Grab-*/Build/Products/Debug/`. É assim que o Safari registra a extensão.
 3. Em Safari > Ajustes > Extensões, ligue Video Grab Extension e permita instagram.com, threads.com e facebook.com.
 4. Quando mudar o código, compile de novo e recarregue a aba do site. O app leva uma cópia dos arquivos, então só recarregar a aba não basta.
@@ -47,7 +59,7 @@ O botão de download aparece junto de curtir, comentar e compartilhar, com o mes
 
 | Onde | Posição do botão |
 |---|---|
-| Instagram: feed, página do post e post aberto em cima do perfil | depois de compartilhar |
+| Instagram: feed, página do post e post aberto em cima do perfil | depois de compartilhar e do contador dele |
 | Instagram: reels | na coluna da direita, antes de mais opções |
 | Instagram: stories | ao lado de curtir e compartilhar, embaixo do story |
 | Threads: feed, perfil e página do post | no fim da barra do post |
@@ -93,3 +105,5 @@ O Safari não tem a API de downloads das extensões. Lá o `background.js` manda
 - No Safari o ✓ só aparece quando o arquivo termina de baixar, então num vídeo grande o botão fica um tempo sem resposta.
 
 Testado em 25/11/2026 no Chrome for Testing 154: Threads sem login; Instagram e reels do Facebook com login. Stories do Facebook e o feed do Threads logado não foram testados nessa versão. No Safari 27.2 (Mac), só a foto de um post do Instagram foi testada. No simulador do iPhone (iOS 27.2), só o Threads sem login: as fotos de um carrossel e um vídeo foram para o Fotos.
+
+Em 02/12/2026, no Chrome for Testing, com login no Instagram: feed, post aberto em cima do perfil e reels.
