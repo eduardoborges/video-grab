@@ -107,3 +107,7 @@ O Safari não tem a API de downloads das extensões. Lá o `background.js` manda
 Testado em 25/11/2026 no Chrome for Testing 154: Threads sem login; Instagram e reels do Facebook com login. Stories do Facebook e o feed do Threads logado não foram testados nessa versão. No Safari 27.2 (Mac), só a foto de um post do Instagram foi testada. No simulador do iPhone (iOS 27.2), só o Threads sem login: as fotos de um carrossel e um vídeo foram para o Fotos.
 
 Em 02/12/2026, no Chrome for Testing, com login no Instagram: feed, post aberto em cima do perfil e reels.
+
+## Licença
+
+MIT. Veja o arquivo `LICENSE`.

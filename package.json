@@ -2,6 +2,7 @@
   "name": "video-grab",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.js",
