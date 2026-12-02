@@ -362,8 +362,12 @@ function actionBars(media) {
     const scope = mediaScope(row, rows.filter((other) => other !== row && !row.contains(other)), media);
     if (!scope) return [];
     const anchor = icons.at(direction === 'row' ? -1 : -2).button;
-    const after = [...row.children].find((child) => child.contains(anchor));
-    return after ? [{ row, after, scope }] : [];
+    const template = [...row.children].find((child) => child.contains(anchor));
+    if (!template) return [];
+    // Instagram puts each count next to its icon, so the button goes after the count.
+    let after = template;
+    while (after.nextElementSibling && !after.nextElementSibling.querySelector('svg')) after = after.nextElementSibling;
+    return [{ row, template, after, scope }];
   });
 }
 
@@ -377,7 +381,8 @@ function instagramStoryBars(media) {
     .filter(({ rect: r }) => r.top >= rect.bottom - 100 && r.bottom <= rect.bottom && r.left >= rect.left && r.right <= rect.right)
     .map(({ button }) => button);
   const row = buttons.length >= 2 && commonParent(buttons);
-  return row ? [{ row, after: row.lastElementChild, scope: commonParent([row, story]) }] : [];
+  const last = row?.lastElementChild;
+  return last ? [{ row, template: last, after: last, scope: commonParent([row, story]) }] : [];
 }
 
 function setIcon(svg, state) {
@@ -512,9 +517,9 @@ function setupDownloadButtons() {
     if (document.hidden) return;
     const media = mediaIn(document);
     const bars = isInstagram && isStoryPage() ? instagramStoryBars(media) : !isFacebook || isReelPage() ? actionBars(media) : [];
-    for (const { row, after, scope } of bars) {
+    for (const { row, template, after, scope } of bars) {
       if (row.querySelector('[data-video-grab-button]')) continue;
-      const button = nativeButton(after, scope);
+      const button = nativeButton(template, scope);
       if (button) after.after(button);
     }
     let barOnScreen = false;
