@@ -344,10 +344,16 @@ function mediaScope(row, otherRows, media) {
 
 // The download button goes after the last icon of a row (after share), and in a
 // column before the last icon, which opens more options.
+// A group whose box holds another bar is not a bar: in the Instagram post modal,
+// like and the comment box's emoji icon line up as a column around the real row.
 function actionBars(media) {
   const icons = iconButtons();
-  const groups = [...iconGroups(icons, 'row'), ...iconGroups(icons, 'column')];
-  const rows = groups.map(({ icons }) => commonParent(icons.map(({ button }) => button)));
+  const found = [...iconGroups(icons, 'row'), ...iconGroups(icons, 'column')].map((group) => ({
+    ...group,
+    row: commonParent(group.icons.map(({ button }) => button)),
+  }));
+  const groups = found.filter(({ row }) => !found.some((other) => other.row !== row && row?.contains(other.row)));
+  const rows = groups.map(({ row }) => row);
   return groups.flatMap(({ icons, direction }, i) => {
     const row = rows[i];
     if (!row?.getBoundingClientRect().height) return [];
