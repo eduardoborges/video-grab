@@ -1,5 +1,8 @@
 {
   "name": "@video-grab/extension",
   "version": "0.1.0",
-  "private": true
+  "private": true,
+  "scripts": {
+    "zip": "mkdir -p dist && rm -f dist/video-grab-$npm_package_version.zip && zip -qr dist/video-grab-$npm_package_version.zip manifest.json src icons -x icons/icon.svg"
+  }
 }

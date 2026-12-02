@@ -5,7 +5,8 @@
   "scripts": {
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.js",
-    "release": "node scripts/tag-release.js"
+    "release": "node scripts/tag-release.js",
+    "zip": "pnpm --filter @video-grab/extension zip"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0"

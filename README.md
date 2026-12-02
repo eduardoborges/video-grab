@@ -39,6 +39,8 @@ Para lançar:
 2. Revise as mudanças e faça o commit.
 3. `pnpm release` cria a tag `v<versão>`. Depois, `git push --follow-tags`.
 
+`pnpm zip` gera o zip da extensão do Chrome em `apps/extension/dist/video-grab-<versão>.zip`.
+
 ## Usar
 
 O botão de download aparece junto de curtir, comentar e compartilhar, com o mesmo ícone e a mesma cor dos botões do site:
