@@ -1,5 +1,13 @@
 {
   "name": "video-grab",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-version.js",
+    "release": "node scripts/tag-release.js"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.1.0"
+  }
 }

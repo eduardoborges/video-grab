@@ -29,6 +29,16 @@ O mesmo projeto do Xcode tem o app do iPhone. Lá o arquivo vai para o app Fotos
 
 Para testar sem o aparelho, rode o mesmo esquema num simulador.
 
+## Versão
+
+A extensão e os apps do Safari têm a mesma versão. Toda mudança que vale uma versão nova leva um changeset, criado com `pnpm changeset`.
+
+Para lançar:
+
+1. `pnpm version-packages` junta os changesets, sobe a versão nos dois pacotes e escreve o `CHANGELOG.md` de cada um. Ele também copia a versão para o `manifest.json` e para o `MARKETING_VERSION` do Xcode, e soma 1 ao `CURRENT_PROJECT_VERSION`.
+2. Revise as mudanças e faça o commit.
+3. `pnpm release` cria a tag `v<versão>`. Depois, `git push --follow-tags`.
+
 ## Usar
 
 O botão de download aparece junto de curtir, comentar e compartilhar, com o mesmo ícone e a mesma cor dos botões do site:
