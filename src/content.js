@@ -329,11 +329,13 @@ function gapBetween(a, b) {
 
 // A bar belongs to the media it sits next to, in the closest box that holds both,
 // as long as that box holds no other bar and isn't a whole feed. That keeps out
-// the site's menus and the bars of text-only posts.
+// the site's menus and the bars of text-only posts. A fixed layer with no media,
+// like Instagram's messages popup, floats over the feed and only looks near it.
 function mediaScope(row, otherRows, media) {
   for (let box = row.parentElement; box && box !== document.body; box = box.parentElement) {
     if (otherRows.some((other) => box.contains(other))) return undefined;
     const inside = media.filter((element) => box.contains(element));
+    if (!inside.length && getComputedStyle(box).position === 'fixed') return undefined;
     if (!inside.length) continue;
     const rowRect = row.getBoundingClientRect();
     const isNear = inside.some((element) => gapBetween(rowRect, element.getBoundingClientRect()) <= 200);
