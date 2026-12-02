@@ -1,113 +1,113 @@
 # Video Grab
 
-Extensão do Chrome e do Safari (Mac e iPhone), para uso pessoal, que baixa vídeos e fotos. No Instagram, no Threads e nos reels do Facebook ela põe um botão de download na barra de ações do próprio site. Em qualquer outro site, lista os `<video>` comuns da página. Respeite os termos de uso de cada site e os direitos de quem publicou o conteúdo.
+A Chrome and Safari (Mac and iPhone) extension for personal use that downloads videos and photos. On Instagram, Threads and Facebook reels it adds a download button to the site's own action bar. On any other site, it lists the plain `<video>` tags on the page. Respect each site's terms of use and the rights of whoever posted the content.
 
-## Estrutura
+## Layout
 
-É um monorepo com pnpm:
+This is a pnpm monorepo:
 
-| Pasta | O que tem |
+| Folder | What's in it |
 |---|---|
-| `apps/extension` | A extensão: `manifest.json`, `src/` e `icons/`. É a pasta que o Chrome carrega. |
-| `apps/safari` | O projeto do Xcode com os apps do Mac e do iPhone, que levam os arquivos de `apps/extension`. |
-| `scripts` | Os scripts de versão. |
+| `apps/extension` | The extension: `manifest.json`, `src/` and `icons/`. This is the folder Chrome loads. |
+| `apps/safari` | The Xcode project with the Mac and iPhone apps, which bundle the files from `apps/extension`. |
+| `scripts` | The versioning scripts. |
 
-A extensão não tem build: o Chrome e o Safari usam os arquivos como estão. O `pnpm install` só é preciso para versionar e gerar o zip. A versão do pnpm fica fixada no `mise.toml`.
+The extension has no build step: Chrome and Safari use the files as they are. You only need `pnpm install` to cut versions and build the zip. The pnpm version is pinned in `mise.toml`.
 
-## Instalar
+## Install
 
 ### Chrome
 
-1. Abra `chrome://extensions` e ligue o Modo do desenvolvedor.
-2. Clique em "Carregar sem compactação" e escolha a pasta `apps/extension`.
-3. Quando mudar o código, clique em recarregar no card da extensão e recarregue a aba do site.
+1. Open `chrome://extensions` and turn on Developer mode.
+2. Click "Load unpacked" and pick the `apps/extension` folder.
+3. After changing the code, click reload on the extension's card and reload the site's tab.
 
 ### Safari (Mac)
 
-O Safari só carrega extensões que vêm dentro de um app. O projeto do Xcode em `apps/safari/` monta esse app com os arquivos de `apps/extension`, os mesmos que o Chrome carrega.
+Safari only loads extensions that ship inside an app. The Xcode project in `apps/safari/` builds that app with the files from `apps/extension`, the same ones Chrome loads.
 
-1. Compile com `xcodebuild -project "apps/safari/Video Grab.xcodeproj" -scheme "Video Grab (macOS)" -allowProvisioningUpdates build`, ou abra o projeto no Xcode e rode. A assinatura usa o meu time de desenvolvedor, `3DXG6N52PS`. Para compilar com a sua conta, troque o time em Signing & Capabilities de cada target.
-2. Abra uma vez o `Video Grab.app` gerado, que fica em `~/Library/Developer/Xcode/DerivedData/Video_Grab-*/Build/Products/Debug/`. É assim que o Safari registra a extensão.
-3. Em Safari > Ajustes > Extensões, ligue Video Grab Extension e permita instagram.com, threads.com e facebook.com.
-4. Quando mudar o código, compile de novo e recarregue a aba do site. O app leva uma cópia dos arquivos, então só recarregar a aba não basta.
+1. Build with `xcodebuild -project "apps/safari/Video Grab.xcodeproj" -scheme "Video Grab (macOS)" -allowProvisioningUpdates build`, or open the project in Xcode and run it. Signing uses my developer team, `3DXG6N52PS`. To build with your own account, change the team under Signing & Capabilities for each target.
+2. Open the built `Video Grab.app` once. It lives in `~/Library/Developer/Xcode/DerivedData/Video_Grab-*/Build/Products/Debug/`. That's how Safari registers the extension.
+3. In Safari > Settings > Extensions, turn on Video Grab Extension and allow instagram.com, threads.com and facebook.com.
+4. After changing the code, build again and reload the site's tab. The app carries a copy of the files, so reloading the tab alone isn't enough.
 
 ### Safari (iPhone)
 
-O mesmo projeto do Xcode tem o app do iPhone. Lá o arquivo vai para o app Fotos, e o app Video Grab pede essa permissão quando abre pela primeira vez.
+The same Xcode project has the iPhone app. There, files go to the Photos app, and the Video Grab app asks for that permission the first time it opens.
 
-1. Conecte o iPhone no Mac, ative o Modo de Desenvolvedor nele e rode o esquema `Video Grab (iOS)` no Xcode com o iPhone como destino. Na primeira vez, o Xcode registra o aparelho no time de desenvolvedor.
-2. Abra o app Video Grab no iPhone e permita adicionar ao Fotos.
-3. Em Ajustes > Apps > Safari > Extensões > Video Grab, ligue a extensão e deixe instagram.com, threads.com e facebook.com como Permitir.
+1. Connect the iPhone to the Mac, turn on Developer Mode on it, and run the `Video Grab (iOS)` scheme in Xcode with the iPhone as the destination. The first time, Xcode registers the device with the developer team.
+2. Open the Video Grab app on the iPhone and allow it to add to Photos.
+3. In Settings > Apps > Safari > Extensions > Video Grab, turn the extension on and set instagram.com, threads.com and facebook.com to Allow.
 
-Para testar sem o aparelho, rode o mesmo esquema num simulador.
+To test without the device, run the same scheme on a simulator.
 
-## Versão
+## Versioning
 
-A extensão e os apps do Safari têm a mesma versão. Toda mudança que vale uma versão nova leva um changeset, criado com `pnpm changeset`.
+The extension and the Safari apps share one version. Every change worth a new version gets a changeset, created with `pnpm changeset`.
 
-Para lançar:
+To release:
 
-1. `pnpm version-packages` junta os changesets, sobe a versão nos dois pacotes e escreve o `CHANGELOG.md` de cada um. Ele também copia a versão para o `manifest.json` e para o `MARKETING_VERSION` do Xcode, e soma 1 ao `CURRENT_PROJECT_VERSION`.
-2. Revise as mudanças e faça o commit.
-3. `pnpm release` cria a tag `v<versão>`. Depois, `git push --follow-tags`.
+1. `pnpm version-packages` consumes the changesets, bumps the version in both packages and writes each one's `CHANGELOG.md`. It also copies the version into `manifest.json` and into Xcode's `MARKETING_VERSION`, and adds 1 to `CURRENT_PROJECT_VERSION`.
+2. Review the changes and commit them.
+3. `pnpm release` creates the `v<version>` tag. Then run `git push --follow-tags`.
 
-`pnpm zip` gera o zip da extensão do Chrome em `apps/extension/dist/video-grab-<versão>.zip`.
+`pnpm zip` builds the Chrome extension zip at `apps/extension/dist/video-grab-<version>.zip`.
 
-## Usar
+## Usage
 
-O botão de download aparece junto de curtir, comentar e compartilhar, com o mesmo ícone e a mesma cor dos botões do site:
+The download button shows up next to like, comment and share, styled like the site's own buttons:
 
-| Onde | Posição do botão |
+| Where | Button position |
 |---|---|
-| Instagram: feed, página do post e post aberto em cima do perfil | depois de compartilhar e do contador dele |
-| Instagram: reels | na coluna da direita, antes de mais opções |
-| Instagram: stories | ao lado de curtir e compartilhar, embaixo do story |
-| Threads: feed, perfil e página do post | no fim da barra do post |
-| Facebook: reels | na coluna da direita, antes de mais opções |
+| Instagram: feed, post page and post opened over a profile | after share and its count |
+| Instagram: reels | in the right column, before more options |
+| Instagram: stories | next to like and share, below the story |
+| Threads: feed, profile and post page | at the end of the post's bar |
+| Facebook: reels | in the right column, before more options |
 
-Ele baixa o que está na tela naquele post. Num carrossel do Instagram, é o slide que aparece. No Threads, o carrossel mostra vários itens lado a lado, e o botão baixa todos os que estão visíveis.
+It downloads what's on screen in that post. In an Instagram carousel, that's the slide you see. On Threads, the carousel shows several items side by side, and the button downloads every visible one.
 
-Nos stories do Facebook e quando a barra não é encontrada, aparece um botão pequeno e redondo no canto do vídeo. O feed do Facebook não tem botão.
+On Facebook stories, and when the bar can't be found, a small round button appears in the corner of the video. The Facebook feed has no button.
 
-Em qualquer site, o número no ícone da extensão mostra quantos vídeos ela achou na aba. Clique no ícone para ver a lista e baixar. O story ou reel aberto, ou o vídeo do Threads que está na tela, aparece no topo. Fotos não entram nessa lista.
+On any site, the number on the extension's icon shows how many videos it found in the tab. Click the icon to see the list and download. The open story or reel, or the Threads video on screen, appears at the top. Photos aren't in this list.
 
-Os arquivos vão para a pasta de downloads com nomes como `instagram_usuario_ID.mp4`, `threads_usuario_ID.jpg` e `facebook_Nome_ID.mp4`. No Safari eles vão sempre para `~/Downloads`, seja qual for a pasta configurada no Safari, e não aparecem na lista de downloads dele. No iPhone eles vão para o app Fotos.
+Files go to the downloads folder with names like `instagram_username_ID.mp4`, `threads_username_ID.jpg` and `facebook_Name_ID.mp4`. In Safari they always go to `~/Downloads`, whatever folder Safari is set to, and they don't show up in its downloads list. On the iPhone they go to the Photos app.
 
-## Como funciona
+## How it works
 
-No Instagram, no Facebook e no feed do Threads o `<video>` toca uma URL `blob:` (DASH, com áudio e vídeo em faixas separadas), então o que está no player não serve para baixar. O `page-hook.js` roda no contexto da página e lê o JSON que os três sites já carregam: respostas de GraphQL e o JSON embutido no HTML. É ali que estão as URLs do MP4 completo, já com áudio, e da foto no maior tamanho.
+On Instagram, Facebook and the Threads feed, the `<video>` plays a `blob:` URL (DASH, with audio and video in separate tracks), so what's in the player can't be downloaded. `page-hook.js` runs in the page's context and reads the JSON the three sites already load: GraphQL responses and the JSON embedded in the HTML. That's where the URLs for the full MP4, with audio included, and for the largest photo live.
 
-| Site | Campos usados |
+| Site | Fields used |
 |---|---|
-| Instagram e Threads | `video_versions` para vídeo, `image_versions2` para foto |
+| Instagram and Threads | `video_versions` for video, `image_versions2` for photos |
 | Facebook | `browser_native_hd_url`, `browser_native_sd_url`, `progressive_urls` |
 
-Para ligar o que está na tela a um item desse JSON:
+To match what's on screen to an item in that JSON:
 
-- No Instagram e no Threads, o player guarda o ID da mídia nas props do React (`videoFBID`).
-- Nos reels do Facebook, o ID está no `data-video-id` acima do `<video>`. No story, o card tem um `data-id` que também aparece no JSON.
-- Uma foto se acha pelo nome do arquivo, que é o mesmo em todos os tamanhos dela.
+- On Instagram and Threads, the player keeps the media ID in its React props (`videoFBID`).
+- On Facebook reels, the ID is in the `data-video-id` above the `<video>`. On a story, the card has a `data-id` that also appears in the JSON.
+- A photo is matched by its file name, which is the same across all its sizes.
 
-Para achar a barra de ações, o `content.js` procura ícones de 18 a 32 px alinhados numa linha ou coluna, perto de uma foto ou de um vídeo e sem outra barra no meio. O botão é uma cópia de um dos botões do site, com o ícone trocado, por isso fica com o mesmo tamanho, cor e efeito de hover.
+To find the action bar, `content.js` looks for 18 to 32 px icons lined up in a row or column, near a photo or video, with no other bar in between. The button is a copy of one of the site's buttons with the icon swapped, so it gets the same size, color and hover effect.
 
-Nos outros sites, o `content.js` pega o `src` das tags `<video>` e o `background.js` observa respostas com `Content-Type: video/*`.
+On other sites, `content.js` picks up the `src` of `<video>` tags and `background.js` watches for responses with `Content-Type: video/*`.
 
-O Safari não tem a API de downloads das extensões. Lá o `background.js` manda a URL e o nome do arquivo para o app com `sendNativeMessage`, e o `SafariWebExtensionHandler.swift` baixa com `URLSession` e salva em `~/Downloads`, com `(1)`, `(2)` no nome quando o arquivo já existe. No iPhone, o mesmo handler salva no Fotos com `PHPhotoLibrary`.
+Safari doesn't have the extensions downloads API. There, `background.js` sends the URL and file name to the app with `sendNativeMessage`, and `SafariWebExtensionHandler.swift` downloads it with `URLSession` and saves it to `~/Downloads`, adding `(1)`, `(2)` to the name when the file already exists. On the iPhone, the same handler saves to Photos with `PHPhotoLibrary`.
 
-## Limitações
+## Limitations
 
-- Streaming em HLS ou DASH fora do Instagram e do Facebook (YouTube, X) não aparece na lista. Baixar isso exigiria juntar segmentos e a faixa de áudio.
-- O feed do Facebook não ganha botão. Lá curtir, comentar e compartilhar são botões largos com texto, e a busca por ícones confundiria o cabeçalho e os controles do vídeo com uma barra.
-- Instagram, Facebook e Threads mudam o front sem aviso. Se o botão disser que não achou o vídeo, o mais provável é que um dos nomes de campo usados em `page-hook.js` tenha mudado. Se o botão sumir de uma barra, foi o desenho da barra que mudou.
-- As URLs do CDN expiram. Se um download falhar, recarregue a página.
-- No Threads a lista não mostra a resolução, porque o JSON de lá não traz largura nem altura.
-- No Safari, a lista de vídeos de outros sites só vê as tags `<video>`. Segundo a documentação da Apple, o Safari não entrega os cabeçalhos das respostas para a extensão, então os vídeos carregados por um player JS ficam de fora.
-- No Safari o ✓ só aparece quando o arquivo termina de baixar, então num vídeo grande o botão fica um tempo sem resposta.
+- HLS or DASH streaming outside Instagram and Facebook (YouTube, X) doesn't show up in the list. Downloading it would mean stitching segments and the audio track together.
+- The Facebook feed gets no button. There, like, comment and share are wide buttons with text, and the icon search would mistake the header and the video controls for a bar.
+- Instagram, Facebook and Threads change their front end without notice. If the button says it couldn't find the video, one of the field names used in `page-hook.js` most likely changed. If the button disappears from a bar, the bar's layout changed.
+- CDN URLs expire. If a download fails, reload the page.
+- On Threads the list doesn't show the resolution, because its JSON has no width or height.
+- In Safari, the video list for other sites only sees `<video>` tags. According to Apple's documentation, Safari doesn't pass response headers to the extension, so videos loaded by a JS player are left out.
+- In Safari the ✓ only shows up once the file finishes downloading, so on a large video the button stays unresponsive for a while.
 
-Testado em 25/11/2026 no Chrome for Testing 154: Threads sem login; Instagram e reels do Facebook com login. Stories do Facebook e o feed do Threads logado não foram testados nessa versão. No Safari 27.2 (Mac), só a foto de um post do Instagram foi testada. No simulador do iPhone (iOS 27.2), só o Threads sem login: as fotos de um carrossel e um vídeo foram para o Fotos.
+Tested on 11/25/2026 in Chrome for Testing 154: Threads logged out; Instagram and Facebook reels logged in. Facebook stories and the logged-in Threads feed weren't tested in that version. In Safari 27.2 (Mac), only a photo from an Instagram post was tested. On the iPhone simulator (iOS 27.2), only Threads logged out: the photos from a carousel and a video went to Photos.
 
-Em 02/12/2026, no Chrome for Testing, com login no Instagram: feed, post aberto em cima do perfil e reels.
+On 12/02/2026, in Chrome for Testing, logged in to Instagram: feed, post opened over a profile, and reels.
 
-## Licença
+## License
 
-MIT. Veja o arquivo `LICENSE`.
+MIT. See the `LICENSE` file.
