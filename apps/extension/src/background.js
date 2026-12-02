@@ -68,17 +68,17 @@ function filenameFor(item) {
     const base = path.split('/').pop().replace(/\.[^.]*$/, '') || 'video';
     return sanitize(`${base}.${extension}`);
   }
-  return sanitize(`${item.platform}_${item.username ?? (isImage ? 'foto' : 'video')}_${item.id}.${extension}`);
+  return sanitize(`${item.platform}_${item.username ?? (isImage ? 'photo' : 'video')}_${item.id}.${extension}`);
 }
 
 async function download(item) {
-  if (!/^https?:\/\//.test(item?.url ?? '')) throw new Error('URL inválida');
+  if (!/^https?:\/\//.test(item?.url ?? '')) throw new Error('Invalid URL');
   const filename = filenameFor(item);
   // Safari has no downloads API. There the app that ships the extension saves the
   // file (safari/Video Grab Extension/SafariWebExtensionHandler.swift).
   if (!chrome.downloads?.download) {
     const reply = await chrome.runtime.sendNativeMessage('com.eduardoborges.videograb', { type: 'download', url: item.url, filename });
-    if (!reply || reply.error) throw new Error(reply?.error ?? 'O app do Safari não respondeu');
+    if (!reply || reply.error) throw new Error(reply?.error ?? 'The Safari app did not respond');
     return { file: reply.file };
   }
   const downloadId = await chrome.downloads.download({ url: item.url, filename, conflictAction: 'uniquify' });
@@ -137,5 +137,5 @@ try {
   ['responseHeaders'],
 );
 } catch (error) {
-  console.warn('webRequest indisponível:', error);
+  console.warn('webRequest unavailable:', error);
 }

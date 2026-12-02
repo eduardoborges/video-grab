@@ -18,7 +18,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
               url.scheme == "https" || url.scheme == "http",
               let filename = message?["filename"] as? String
         else {
-            reply(to: context, with: ["error": "Pedido de download inválido"])
+            reply(to: context, with: ["error": "Invalid download request"])
             return
         }
 
@@ -111,7 +111,7 @@ enum Downloader {
             if saved {
                 completion(.success(filename))
             } else if PHPhotoLibrary.authorizationStatus(for: .addOnly) != .authorized {
-                completion(.failure(Failure(errorDescription: "Sem permissão para salvar no Fotos. Abra o app Video Grab e permita.")))
+                completion(.failure(Failure(errorDescription: "No permission to save to Photos. Open the Video Grab app and allow it.")))
             } else {
                 completion(.failure(error ?? Failure(errorDescription: "O Fotos recusou o arquivo")))
             }

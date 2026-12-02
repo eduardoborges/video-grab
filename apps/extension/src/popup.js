@@ -1,5 +1,5 @@
 const PLATFORM_NAMES = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', web: 'Web' };
-const CURRENT_HEADINGS = { story: 'Story aberto', post: 'Vídeo na tela', reel: 'Reel aberto' };
+const CURRENT_HEADINGS = { story: 'Open story', post: 'Video on screen', reel: 'Open reel' };
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 const items = (await chrome.runtime.sendMessage({ type: 'list', tabId: tab.id })) ?? [];
@@ -12,9 +12,9 @@ function formatSize(bytes) {
 
 function titleFor(item) {
   if (item.platform === 'instagram' || item.platform === 'threads') {
-    return item.username ? `@${item.username}` : `Vídeo do ${PLATFORM_NAMES[item.platform]}`;
+    return item.username ? `@${item.username}` : `${PLATFORM_NAMES[item.platform]} video`;
   }
-  if (item.platform === 'facebook') return item.username ?? 'Vídeo do Facebook';
+  if (item.platform === 'facebook') return item.username ?? 'Facebook video';
   return new URL(item.url).pathname.split('/').pop() || item.title || new URL(item.url).hostname;
 }
 
@@ -38,7 +38,7 @@ function renderRow(item) {
     button.disabled = true;
     button.textContent = '...';
     const result = await chrome.runtime.sendMessage({ type: 'download', item });
-    button.textContent = result?.error ? 'Erro' : 'Salvo';
+    button.textContent = result?.error ? 'Error' : 'Saved';
     if (result?.error) button.title = result.error;
   });
   return row;

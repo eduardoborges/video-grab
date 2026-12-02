@@ -13,7 +13,7 @@ const isReelPage = () => !isThreads && /^\/reels?\//.test(location.pathname);
 // Pages where one video fills the screen, plus Threads, whose feed plays one at a
 // time. The popup shows that video on top.
 const watchesScreen = () => isThreads || isStoryPage() || isReelPage();
-// What the popup calls it: "o story", "o post", "o reel".
+// What the popup calls it: "story", "post" or "reel".
 const screenKind = () => (isStoryPage() ? 'story' : isThreads ? 'post' : 'reel');
 
 const ICON_PATHS = {
@@ -185,15 +185,15 @@ async function findCurrentVideo() {
   if (!watchesScreen()) return null;
   const kind = screenKind();
   const video = bestMedia(document.querySelectorAll('video'));
-  if (!video) return kind === 'story' ? { kind, error: 'Este story é foto. Baixe pelo botão no próprio story.' } : null;
+  if (!video) return kind === 'story' ? { kind, error: 'This story is a photo. Download it with the button on the story.' } : null;
   const item = await findVideoItem(video);
   if (item) return { kind, item };
-  return { kind, error: `Não achei o link deste vídeo. Recarregue a página com o ${kind} aberto.` };
+  return { kind, error: `Couldn't find this video's link. Reload the page with the ${kind} open.` };
 }
 
 async function downloadMedia(media) {
   const item = media instanceof HTMLVideoElement ? await findVideoItem(media) : media && findImageItem(media);
-  if (!item) return { error: 'Não achei o link deste vídeo. Recarregue a página e tente de novo.' };
+  if (!item) return { error: "Couldn't find this video's link. Reload the page and try again." };
   const result = await send({ type: 'download', item });
   return result?.error ? { error: `Falhou: ${result.error}` } : {};
 }
@@ -424,7 +424,7 @@ function setupDownloadButtons() {
   const floatingIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   setIcon(floatingIcon, 'idle');
   floating.append(floatingIcon);
-  floating.title = floating.ariaLabel = 'Baixar';
+  floating.title = floating.ariaLabel = 'Download';
   floating.hidden = true;
   const note = document.createElement('p');
   note.hidden = true;
@@ -445,7 +445,7 @@ function setupDownloadButtons() {
   // Shows ✓ or ! on the icon for a moment, and the error text next to the button.
   async function runDownload(button, svgs, mediaList) {
     const results = await Promise.all(mediaList.map(downloadMedia));
-    const error = mediaList.length ? results.find((result) => result.error)?.error : 'Não achei foto nem vídeo aqui.';
+    const error = mediaList.length ? results.find((result) => result.error)?.error : "Couldn't find a photo or video here.";
     for (const svg of svgs) setIcon(svg, error ? 'error' : 'done');
     if (error) showNote(button, error);
     setTimeout(() => svgs.forEach((svg) => setIcon(svg, 'idle')), 2500);
@@ -483,7 +483,7 @@ function setupDownloadButtons() {
     }
     for (const svg of svgs) setIcon(svg, 'idle');
     const button = copy.querySelector('[role="button"], button') ?? copy;
-    button.title = button.ariaLabel = 'Baixar';
+    button.title = button.ariaLabel = 'Download';
     copy.dataset.videoGrabButton = '';
     scopes.set(copy, scope);
     // The media is picked on click: carousels and the story viewer swap it under the same bar.

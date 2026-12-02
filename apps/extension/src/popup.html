@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <section id="current" hidden>
-      <h2 id="current-heading">Story aberto</h2>
+      <h2 id="current-heading">Open story</h2>
       <ul id="current-list"></ul>
       <p id="current-error" class="note" hidden></p>
     </section>
     <section>
-      <h2>Vídeos na página <span id="count"></span></h2>
+      <h2>Videos on this page <span id="count"></span></h2>
       <ul id="list"></ul>
       <p id="empty" class="note" hidden>
-        Nenhum vídeo encontrado ainda. Dê play no vídeo ou abra o story ou o post e clique no ícone de novo.
+        No videos found yet. Play the video, or open the story or post, then click the icon again.
       </p>
     </section>
     <template id="row">
@@ -24,7 +24,7 @@
           <strong class="title"></strong>
           <span class="detail"></span>
         </div>
-        <button class="download" type="button">Baixar</button>
+        <button class="download" type="button">Download</button>
       </li>
     </template>
     <script type="module" src="popup.js"></script>
