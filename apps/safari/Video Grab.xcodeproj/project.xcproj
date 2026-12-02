@@ -75,19 +75,19 @@
           "name": "Resources",
           "children": [
             {
-              "path": "../../icons",
+              "path": "../../extension/icons",
               "target-membership": [
                 "Video Grab Extension (iOS)/resources",
                 "Video Grab Extension (macOS)/resources",
               ],
             }, {
-              "path": "../../manifest.json",
+              "path": "../../extension/manifest.json",
               "target-membership": [
                 "Video Grab Extension (iOS)/resources",
                 "Video Grab Extension (macOS)/resources",
               ],
             }, {
-              "path": "../../src",
+              "path": "../../extension/src",
               "target-membership": [
                 "Video Grab Extension (iOS)/resources",
                 "Video Grab Extension (macOS)/resources",
